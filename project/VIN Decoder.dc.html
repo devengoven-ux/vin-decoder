@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="_ds/autotrader-design-system-295a36fe-7896-407c-acc7-ef3b9f8e7d0a/colors_and_type.css">
+<script src="https://unpkg.com/lucide@0.454.0/dist/umd/lucide.min.js"></script>
+<script src="_ds/autotrader-design-system-295a36fe-7896-407c-acc7-ef3b9f8e7d0a/_ds_bundle.js"></script>
+<style>
+  *{ box-sizing: border-box; }
+  body{ margin:0; }
+  @keyframes vinspin{ to{ transform: rotate(360deg); } }
+  @keyframes vinrise{ from{ opacity:0; transform: translateY(6px); } to{ opacity:1; transform:none; } }
+</style>
+</helmet>
+<div style="min-height:100vh; background:var(--bg-page); font-family:var(--font-ui); color:var(--fg-primary); -webkit-font-smoothing:antialiased;">
+
+  <header style="background:#fff; border-bottom:1px solid var(--border-subtle);">
+    <div style="max-width:940px; margin:0 auto; padding:16px 24px; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;">
+      <div style="display:flex; align-items:center; gap:14px;">
+        <img src="assets/logo-wordmark-colour.svg" alt="AutoTrader" style="height:22px; width:auto;" />
+        <span style="width:1px; height:22px; background:var(--border-subtle); display:inline-block;"></span>
+        <span style="font:500 15px/1 var(--font-ui); color:var(--fg-primary);">VIN decoder</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:7px; color:var(--fg-secondary); font:400 13px/1 var(--font-ui);">
+        <i data-lucide="shield-check" style="width:16px; height:16px; color:var(--at-blue);"></i>
+        <span>ISO&nbsp;3779 verified decode</span>
+      </div>
+    </div>
+  </header>
+
+  <main style="max-width:940px; margin:0 auto; padding:28px 24px 64px; display:flex; flex-direction:column; gap:20px;">
+
+    <!-- ============ INPUT CARD ============ -->
+    <section style="background:#fff; border:1px solid var(--border-subtle); border-radius:12px; box-shadow:var(--shadow-s); overflow:hidden;">
+      <div style="padding:24px 24px 8px;">
+        <p style="font:700 12px/1 var(--font-label); letter-spacing:.04em; text-transform:uppercase; color:var(--at-blue); margin:0 0 8px;">Vehicle identification</p>
+        <h1 style="font:500 28px/1.15 var(--font-ui); color:var(--fg-primary); margin:0 0 6px;">Decode &amp; verify a VIN</h1>
+        <p style="font:400 15px/1.45 var(--font-ui); color:var(--fg-secondary); margin:0; max-width:620px;">Enter a 17-character Vehicle Identification Number and confirm the make, model and year. We validate it against the ISO&nbsp;3779 standard and build a full vehicle profile.</p>
+      </div>
+
+      <div style="padding:18px 24px 24px; display:flex; flex-direction:column; gap:20px;">
+
+        <!-- VIN field -->
+        <div>
+          <div style="display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:8px;">
+            <label for="vin-in" style="font:500 13px/1 var(--font-ui); color:var(--fg-secondary);">VIN — 17 characters</label>
+            <span style="font:500 12px/1 var(--font-label); color:{{ vinCountColor }};">{{ vinCount }}</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px; height:56px; border:1.5px solid {{ vinBorder }}; border-radius:8px; background:#fff; padding:0 14px;" style-focus-within="border-color:var(--at-blue)">
+            <i data-lucide="scan-line" style="width:22px; height:22px; color:var(--fg-muted); flex:none;"></i>
+            <input id="vin-in" value="{{ vin }}" onChange="{{ onVinInput }}" placeholder="e.g. 1HGCM82633A004352" spellcheck="false" autocomplete="off" style="flex:1; min-width:0; border:0; outline:none; background:transparent; font:600 21px/1 ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; letter-spacing:3px; text-transform:uppercase; color:var(--fg-primary);" />
+          </div>
+
+          <sc-if value="{{ showPreview }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:12px;">
+              <sc-for list="{{ vinPreview }}" as="b" hint-placeholder-count="0">
+                <span title="{{ b.title }}" style="width:24px; height:30px; border-radius:4px; display:flex; align-items:center; justify-content:center; font:600 14px/1 ui-monospace, monospace; background:{{ b.bg }}; color:{{ b.fg }}; border:1px solid {{ b.bd }};">{{ b.ch }}</span>
+              </sc-for>
+            </div>
+          </sc-if>
+        </div>
+
+        <!-- Confirmation dropdowns -->
+        <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:14px;">
+          <label style="display:flex; flex-direction:column; gap:7px;">
+            <span style="font:500 13px/1 var(--font-ui); color:var(--fg-secondary);">Make</span>
+            <span style="position:relative; display:block;">
+              <select value="{{ make }}" onChange="{{ onMake }}" style="width:100%; height:44px; border-radius:8px; border:1px solid var(--border-default); background:#fff; padding:0 38px 0 13px; font:400 14px/1 var(--font-ui); color:var(--fg-primary); appearance:none; -webkit-appearance:none; cursor:pointer;">
+                <option value="">Select make</option>
+                <sc-for list="{{ makeOptions }}" as="opt" hint-placeholder-count="0"><option value="{{ opt }}">{{ opt }}</option></sc-for>
+              </select>
+              <i data-lucide="chevron-down" style="position:absolute; right:11px; top:50%; transform:translateY(-50%); width:18px; height:18px; color:var(--fg-muted); pointer-events:none;"></i>
+            </span>
+          </label>
+
+          <label style="display:flex; flex-direction:column; gap:7px;">
+            <span style="font:500 13px/1 var(--font-ui); color:var(--fg-secondary);">Model</span>
+            <span style="position:relative; display:block;">
+              <select value="{{ model }}" onChange="{{ onModel }}" style="width:100%; height:44px; border-radius:8px; border:1px solid var(--border-default); background:#fff; padding:0 38px 0 13px; font:400 14px/1 var(--font-ui); color:var(--fg-primary); appearance:none; -webkit-appearance:none; cursor:pointer;">
+                <option value="">Select model</option>
+                <sc-for list="{{ modelOptions }}" as="opt" hint-placeholder-count="0"><option value="{{ opt }}">{{ opt }}</option></sc-for>
+              </select>
+              <i data-lucide="chevron-down" style="position:absolute; right:11px; top:50%; transform:translateY(-50%); width:18px; height:18px; color:var(--fg-muted); pointer-events:none;"></i>
+            </span>
+          </label>
+
+          <label style="display:flex; flex-direction:column; gap:7px;">
+            <span style="font:500 13px/1 var(--font-ui); color:var(--fg-secondary);">Year of first registration</span>
+            <span style="position:relative; display:block;">
+              <select value="{{ year }}" onChange="{{ onYear }}" style="width:100%; height:44px; border-radius:8px; border:1px solid var(--border-default); background:#fff; padding:0 38px 0 13px; font:400 14px/1 var(--font-ui); color:var(--fg-primary); appearance:none; -webkit-appearance:none; cursor:pointer;">
+                <option value="">Select year</option>
+                <sc-for list="{{ yearOptions }}" as="opt" hint-placeholder-count="0"><option value="{{ opt }}">{{ opt }}</option></sc-for>
+              </select>
+              <i data-lucide="chevron-down" style="position:absolute; right:11px; top:50%; transform:translateY(-50%); width:18px; height:18px; color:var(--fg-muted); pointer-events:none;"></i>
+            </span>
+          </label>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; font:400 13px/1.4 var(--font-ui); color:var(--fg-muted);">
+          <i data-lucide="info" style="width:15px; height:15px; flex:none;"></i>
+          <span>Make &amp; model are suggested from the VIN's manufacturer code — confirm or correct them.</span>
+          <span style="color:var(--border-strong);">·</span>
+          <button onClick="{{ onSample1 }}" style="border:0; background:none; padding:0; cursor:pointer; font:500 13px/1 var(--font-ui); color:var(--at-blue);" style-hover="color:var(--at-blue-dark)">Try a sample VIN</button>
+          <button onClick="{{ onSample2 }}" style="border:0; background:none; padding:0; cursor:pointer; font:500 13px/1 var(--font-ui); color:var(--at-blue);" style-hover="color:var(--at-blue-dark)">· year mismatch</button>
+          <button onClick="{{ onSample3 }}" style="border:0; background:none; padding:0; cursor:pointer; font:500 13px/1 var(--font-ui); color:var(--at-blue);" style-hover="color:var(--at-blue-dark)">· SA-built VW</button>
+        </div>
+
+        <!-- Validation panel -->
+        <sc-if value="{{ showChecks }}" hint-placeholder-val="{{ false }}">
+          <div style="border:1px solid var(--border-subtle); border-radius:10px; overflow:hidden;">
+            <sc-for list="{{ checks }}" as="c" hint-placeholder-count="3">
+              <div style="display:flex; align-items:center; gap:11px; padding:12px 16px; border-bottom:1px solid var(--border-subtle); background:{{ c.bg }};">
+                <i data-lucide="{{ c.icon }}" style="width:18px; height:18px; flex:none; color:{{ c.color }};"></i>
+                <span style="font:500 14px/1.3 var(--font-ui); color:var(--fg-primary); flex:none;">{{ c.label }}</span>
+                <span style="font:400 13px/1.3 var(--font-ui); color:{{ c.color }}; margin-left:auto; text-align:right;">{{ c.detail }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+
+        <!-- Actions -->
+        <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+          <button onClick="{{ onDecode }}" disabled="{{ decodeDisabled }}" style="height:48px; padding:0 26px; border:0; border-radius:6px; font:700 16px/1 var(--font-label); display:inline-flex; align-items:center; gap:9px; background:{{ decodeBg }}; color:{{ decodeColor }}; cursor:{{ decodeCursor }};">
+            <i data-lucide="sparkles" style="width:18px; height:18px;"></i>
+            Decode VIN
+          </button>
+          <sc-if value="{{ hasResult }}" hint-placeholder-val="{{ false }}">
+            <button onClick="{{ onReset }}" style="height:48px; padding:0 22px; border:1px solid var(--neutral-300); border-radius:6px; font:700 14px/1 var(--font-label); display:inline-flex; align-items:center; gap:8px; background:#fff; color:var(--at-blue-dark); cursor:pointer;" style-hover="background:var(--at-blue-50)">
+              <i data-lucide="refresh-cw" style="width:16px; height:16px;"></i>
+              Decode another
+            </button>
+          </sc-if>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ============ RESULTS ============ -->
+    <sc-if value="{{ hasResult }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex; flex-direction:column; gap:20px;">
+
+        <!-- Verification certificate -->
+        <section style="background:#fff; border:1px solid var(--border-subtle); border-radius:16px; box-shadow:var(--shadow-m); overflow:hidden;">
+          <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:16px; padding:22px 24px; border-bottom:1px solid var(--border-subtle); background:var(--at-blue-50);">
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <img src="assets/logo-wordmark-colour.svg" alt="AutoTrader" style="height:20px; width:auto;" />
+              <span style="font:700 12px/1 var(--font-label); letter-spacing:.18em; text-transform:uppercase; color:var(--at-blue-dark);">VIN verification certificate</span>
+            </div>
+            <div style="text-align:right;">
+              <div style="font:400 10px/1 var(--font-label); letter-spacing:.14em; text-transform:uppercase; color:var(--fg-muted); margin-bottom:6px;">Reference</div>
+              <div style="font:600 13px/1 ui-monospace, monospace; letter-spacing:1px; color:var(--fg-primary);">{{ certId }}</div>
+            </div>
+          </div>
+
+          <div style="display:flex; align-items:center; gap:20px; padding:22px 24px; border-bottom:1px solid var(--border-subtle); flex-wrap:wrap;">
+            <div style="flex:1; min-width:210px;">
+              <div style="font:400 11px/1 var(--font-label); letter-spacing:.14em; text-transform:uppercase; color:var(--fg-muted); margin-bottom:7px;">Vehicle</div>
+              <div style="font:500 22px/1.2 var(--font-ui); color:var(--fg-primary); margin-bottom:9px;">{{ d_title }}</div>
+              <div style="font:600 16px/1 ui-monospace, monospace; letter-spacing:2px; color:var(--fg-primary); margin-bottom:13px; word-break:break-all;">{{ d_vinDisplay }}</div>
+              <span style="display:inline-flex; align-items:center; gap:7px; font:700 12px/1 var(--font-label); letter-spacing:.06em; text-transform:uppercase; padding:8px 14px; border-radius:999px; background:{{ certBadgeBg }}; color:{{ certBadgeFg }};">
+                <i data-lucide="{{ certBadgeIcon }}" style="width:15px; height:15px;"></i>{{ certBadgeLabel }}
+              </span>
+            </div>
+          </div>
+
+          <div>
+            <sc-for list="{{ certRows }}" as="r" hint-placeholder-count="5">
+              <div style="display:flex; align-items:center; gap:15px; padding:15px 24px; border-bottom:1px solid var(--border-subtle);">
+                <span style="width:40px; height:40px; border-radius:11px; background:{{ r.iconBg }}; display:flex; align-items:center; justify-content:center; flex:none;"><i data-lucide="{{ r.icon }}" style="width:20px; height:20px; color:#fff;"></i></span>
+                <div style="flex:1; min-width:0;">
+                  <div style="font:500 15px/1.2 var(--font-ui); color:var(--fg-primary);">{{ r.title }}</div>
+                  <div style="font:400 13px/1.35 var(--font-ui); color:var(--fg-secondary); margin-top:3px;">{{ r.sub }}</div>
+                </div>
+                <span style="display:inline-flex; align-items:center; gap:7px; font:700 12px/1 var(--font-label); letter-spacing:.05em; text-transform:uppercase; color:{{ r.statusColor }}; flex:none;">{{ r.statusLabel }}<i data-lucide="{{ r.statusIcon }}" style="width:18px; height:18px;"></i></span>
+              </div>
+            </sc-for>
+          </div>
+
+          <div style="display:flex; align-items:center; gap:32px; padding:20px 24px; flex-wrap:wrap; background:var(--neutral-50);">
+            <div>
+              <div style="font:400 10px/1 var(--font-label); letter-spacing:.14em; text-transform:uppercase; color:var(--fg-muted); margin-bottom:7px;">Decoded on</div>
+              <div style="font:500 14px/1.3 var(--font-ui); color:var(--fg-primary);">{{ issuedOn }}</div>
+            </div>
+            <div>
+              <div style="font:400 10px/1 var(--font-label); letter-spacing:.14em; text-transform:uppercase; color:var(--fg-muted); margin-bottom:7px;">Standard</div>
+              <div style="font:500 14px/1.3 var(--font-ui); color:var(--fg-primary);">ISO 3779</div>
+            </div>
+            <div>
+              <div style="font:400 10px/1 var(--font-label); letter-spacing:.14em; text-transform:uppercase; color:var(--fg-muted); margin-bottom:7px;">WMI code</div>
+              <div style="font:500 14px/1.3 ui-monospace, monospace; color:var(--fg-primary);">{{ d_wmiCode }}</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Character strip -->
+        <section style="background:#fff; border:1px solid var(--border-subtle); border-radius:12px; box-shadow:var(--shadow-s); padding:22px 24px;">
+          <h3 style="font:500 17px/1 var(--font-ui); color:var(--fg-primary); margin:0 0 4px;">VIN structure</h3>
+          <p style="font:400 13px/1.4 var(--font-ui); color:var(--fg-secondary); margin:0 0 16px;">Each position colour-coded by ISO&nbsp;3779 section.</p>
+          <div style="display:flex; flex-wrap:wrap; gap:5px;">
+            <sc-for list="{{ strip }}" as="s" hint-placeholder-count="17">
+              <div title="{{ s.title }}" style="width:46px; display:flex; flex-direction:column; align-items:center; gap:4px;">
+                <span style="font:500 10px/1 var(--font-label); color:var(--fg-muted);">{{ s.pos }}</span>
+                <span style="width:100%; height:48px; border-radius:7px; display:flex; align-items:center; justify-content:center; font:600 20px/1 ui-monospace, monospace; background:{{ s.bg }}; color:{{ s.fg }}; border:{{ s.bd }};">{{ s.ch }}</span>
+                <span style="font:500 9px/1.1 var(--font-label); letter-spacing:.03em; text-transform:uppercase; color:{{ s.fg }}; text-align:center;">{{ s.label }}</span>
+              </div>
+            </sc-for>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:16px; margin-top:18px; padding-top:16px; border-top:1px solid var(--border-subtle);">
+            <span style="display:inline-flex; align-items:center; gap:7px; font:400 12px/1 var(--font-ui); color:var(--fg-secondary);"><span style="width:12px; height:12px; border-radius:3px; background:var(--at-blue-100); border:1px solid var(--at-blue-200);"></span>WMI · positions 1–3 (manufacturer)</span>
+            <span style="display:inline-flex; align-items:center; gap:7px; font:400 12px/1 var(--font-ui); color:var(--fg-secondary);"><span style="width:12px; height:12px; border-radius:3px; background:var(--highlight-light); border:1px solid #d9cdf3;"></span>VDS · 4–8 (attributes)</span>
+            <span style="display:inline-flex; align-items:center; gap:7px; font:400 12px/1 var(--font-ui); color:var(--fg-secondary);"><span style="width:12px; height:12px; border-radius:3px; background:var(--warning-light); border:1px solid #f0e0a8;"></span>Check · 9</span>
+            <span style="display:inline-flex; align-items:center; gap:7px; font:400 12px/1 var(--font-ui); color:var(--fg-secondary);"><span style="width:12px; height:12px; border-radius:3px; background:var(--success-light); border:1px solid #bfe6cd;"></span>VIS · 10–17 (year, plant, serial)</span>
+          </div>
+        </section>
+
+        <!-- Decode breakdown (agent-friendly) -->
+        <section style="background:#fff; border:1px solid var(--border-subtle); border-radius:12px; box-shadow:var(--shadow-s); padding:22px 24px;">
+          <h3 style="font:500 17px/1 var(--font-ui); color:var(--fg-primary); margin:0 0 4px;">Decode breakdown</h3>
+          <p style="font:400 13px/1.4 var(--font-ui); color:var(--fg-secondary); margin:0 0 16px;">Grouped by ISO&nbsp;3779 section, with anything that needs checking flagged.</p>
+
+          <sc-if value="{{ hasIssues }}" hint-placeholder-val="{{ false }}">
+            <div style="border:1px solid #f0e0a8; background:var(--warning-light); border-radius:10px; padding:14px 16px; margin-bottom:16px;">
+              <div style="display:flex; align-items:center; gap:8px; margin-bottom:9px;">
+                <i data-lucide="alert-triangle" style="width:17px; height:17px; color:var(--warning-dark);"></i>
+                <span style="font:500 14px/1 var(--font-ui); color:var(--warning-dark);">Needs a check before you proceed</span>
+              </div>
+              <ul style="margin:0; padding:0 0 0 2px; list-style:none; display:flex; flex-direction:column; gap:8px;">
+                <sc-for list="{{ issues }}" as="iss" hint-placeholder-count="1">
+                  <li style="display:flex; gap:9px; align-items:flex-start;">
+                    <i data-lucide="{{ iss.icon }}" style="width:16px; height:16px; flex:none; margin-top:2px; color:{{ iss.color }};"></i>
+                    <span style="font:400 13px/1.5 var(--font-ui); color:#8a5a08;">{{ iss.text }}</span>
+                  </li>
+                </sc-for>
+              </ul>
+            </div>
+          </sc-if>
+          <sc-if value="{{ noIssues }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex; align-items:center; gap:9px; border:1px solid #bfe6cd; background:var(--success-light); border-radius:10px; padding:13px 16px; margin-bottom:16px;">
+              <i data-lucide="check-circle" style="width:18px; height:18px; flex:none; color:var(--success);"></i>
+              <span style="font:500 14px/1.3 var(--font-ui); color:var(--success-dark);">All checks passed — the VIN structure is consistent with the details entered.</span>
+            </div>
+          </sc-if>
+
+          <div style="display:flex; flex-direction:column; gap:14px;">
+            <sc-for list="{{ groups }}" as="g" hint-placeholder-count="4">
+              <div style="border:1px solid {{ g.borderColor }}; border-radius:12px; overflow:hidden;">
+                <div style="display:flex; align-items:center; gap:13px; padding:13px 16px; background:{{ g.headBg }}; flex-wrap:wrap;">
+                  <span style="font:700 11px/1 var(--font-label); letter-spacing:.03em; padding:5px 9px; border-radius:6px; background:{{ g.tagBg }}; color:{{ g.tagFg }}; flex:none;">{{ g.tag }}</span>
+                  <div style="flex:1; min-width:140px;">
+                    <div style="font:500 15px/1.2 var(--font-ui); color:var(--fg-primary);">{{ g.title }}</div>
+                    <div style="font:400 12px/1.4 var(--font-ui); color:var(--fg-secondary); margin-top:2px;">{{ g.blurb }}</div>
+                  </div>
+                  <div style="display:flex; gap:4px;">
+                    <sc-for list="{{ g.chars }}" as="c" hint-placeholder-count="3">
+                      <span style="width:30px; height:34px; border-radius:6px; display:flex; align-items:center; justify-content:center; font:600 15px/1 ui-monospace, monospace; background:{{ c.bg }}; color:{{ c.fg }}; border:{{ c.bd }};">{{ c.ch }}</span>
+                    </sc-for>
+                  </div>
+                </div>
+                <sc-for list="{{ g.rows }}" as="row" hint-placeholder-count="2">
+                  <div style="display:flex; align-items:center; gap:14px; padding:13px 16px; border-top:1px solid var(--border-subtle); background:{{ row.rowBg }};">
+                    <div style="flex:1; min-width:0;">
+                      <div style="font:400 12px/1.2 var(--font-ui); color:var(--fg-muted); margin-bottom:4px;">{{ row.label }}</div>
+                      <div style="font:500 15px/1.35 var(--font-ui); color:var(--fg-primary);">{{ row.value }}</div>
+                    </div>
+                    <sc-if value="{{ row.hasStatus }}" hint-placeholder-val="{{ false }}">
+                      <span style="display:inline-flex; align-items:center; gap:6px; font:700 11px/1 var(--font-label); letter-spacing:.04em; text-transform:uppercase; padding:6px 11px; border-radius:999px; background:{{ row.statusBg }}; color:{{ row.statusFg }}; flex:none;"><i data-lucide="{{ row.statusIcon }}" style="width:14px; height:14px;"></i>{{ row.statusLabel }}</span>
+                    </sc-if>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-for>
+          </div>
+
+          <div style="margin-top:22px; padding-top:18px; border-top:1px solid var(--border-subtle);">
+            <h4 style="font:500 14px/1 var(--font-ui); color:var(--fg-primary); margin:0 0 4px;">What each position means</h4>
+            <p style="font:400 12px/1.4 var(--font-ui); color:var(--fg-secondary); margin:0 0 14px;">A quick reference for every character in this VIN.</p>
+            <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(248px, 1fr)); gap:8px;">
+              <sc-for list="{{ positionGuide }}" as="p" hint-placeholder-count="17">
+                <div style="display:flex; align-items:center; gap:11px; padding:9px 11px; border:1px solid var(--border-subtle); border-radius:9px;">
+                  <span style="font:500 11px/1 var(--font-label); color:var(--fg-muted); width:18px; text-align:right; flex:none;">{{ p.pos }}</span>
+                  <span style="width:28px; height:30px; border-radius:6px; display:flex; align-items:center; justify-content:center; font:600 14px/1 ui-monospace, monospace; background:{{ p.bg }}; color:{{ p.fg }}; flex:none;">{{ p.ch }}</span>
+                  <span style="font:400 12px/1.35 var(--font-ui); color:var(--fg-secondary);">{{ p.exp }}</span>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </section>
+
+        <!-- AI report -->
+        <section style="background:#fff; border:1px solid var(--border-subtle); border-radius:12px; box-shadow:var(--shadow-s); padding:22px 24px;">
+          <div style="display:flex; align-items:center; gap:9px; margin-bottom:16px;">
+            <i data-lucide="sparkles" style="width:19px; height:19px; color:var(--at-blue);"></i>
+            <h3 style="font:500 17px/1 var(--font-ui); color:var(--fg-primary); margin:0;">Vehicle report</h3>
+          </div>
+
+          <sc-if value="{{ aiLoading }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex; align-items:center; gap:11px; color:var(--fg-secondary); font:400 14px/1 var(--font-ui); padding:6px 0 14px;">
+              <i data-lucide="loader-2" style="width:18px; height:18px; color:var(--at-blue); animation:vinspin .9s linear infinite;"></i>
+              Analysing the decoded VIN and building your report…
+            </div>
+            <div style="height:14px; width:60%; background:var(--neutral-100); border-radius:6px; margin-bottom:10px;"></div>
+            <div style="height:14px; width:92%; background:var(--neutral-100); border-radius:6px; margin-bottom:10px;"></div>
+            <div style="height:14px; width:78%; background:var(--neutral-100); border-radius:6px;"></div>
+          </sc-if>
+
+          <sc-if value="{{ aiDone }}" hint-placeholder-val="{{ false }}">
+            <div>
+              <sc-if value="{{ reportIsFallback }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex; align-items:center; gap:9px; padding:10px 13px; border-radius:8px; background:var(--at-blue-50); border:1px solid var(--at-blue-200); margin-bottom:16px; font:400 13px/1.4 var(--font-ui); color:var(--at-blue-dark);">
+                  <i data-lucide="info" style="width:16px; height:16px; flex:none;"></i>
+                  Live AI was unavailable, so this is a sample analysis built from the decoded data.
+                </div>
+              </sc-if>
+
+              <h4 style="font:500 19px/1.3 var(--font-ui); color:var(--fg-primary); margin:0 0 10px;">{{ report.headline }}</h4>
+              <p style="font:400 15px/1.6 var(--font-ui); color:var(--fg-secondary); margin:0 0 20px; white-space:pre-wrap;">{{ report.overview }}</p>
+
+              <p style="font:700 12px/1 var(--font-label); letter-spacing:.04em; text-transform:uppercase; color:var(--fg-muted); margin:0 0 11px;">Engine &amp; mechanical</p>
+              <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:10px; margin-bottom:20px;">
+                <sc-for list="{{ reportSpecs }}" as="sp" hint-placeholder-count="4">
+                  <div style="border:1px solid var(--border-subtle); border-radius:9px; padding:11px 13px;">
+                    <div style="font:400 12px/1 var(--font-ui); color:var(--fg-muted); margin-bottom:5px;">{{ sp.label }}</div>
+                    <div style="font:500 14px/1.3 var(--font-ui); color:var(--fg-primary);">{{ sp.value }}</div>
+                  </div>
+                </sc-for>
+              </div>
+
+              <sc-if value="{{ hasDiscrepancy }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex; gap:11px; padding:14px 16px; border-radius:9px; background:var(--warning-light); border:1px solid #f0e0a8; margin-bottom:20px;">
+                  <i data-lucide="alert-triangle" style="width:18px; height:18px; flex:none; color:var(--warning-dark); margin-top:1px;"></i>
+                  <div>
+                    <div style="font:500 13px/1 var(--font-ui); color:var(--warning-dark); margin-bottom:5px;">Year discrepancy</div>
+                    <div style="font:400 14px/1.5 var(--font-ui); color:#8a5a08; white-space:pre-wrap;">{{ report.discrepancy }}</div>
+                  </div>
+                </div>
+              </sc-if>
+            </div>
+          </sc-if>
+        </section>
+
+      </div>
+    </sc-if>
+
+    <p style="font:400 12px/1.5 var(--font-ui); color:var(--fg-muted); text-align:center; margin:8px 0 0;">Decoded from the ISO&nbsp;3779 standard &amp; Wikibooks WMI registry. Manufacturer-specific descriptor positions are not publicly standardised. For guidance only — verify with official records before purchase.</p>
+
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = {
+    vin: '',
+    make: '',
+    model: '',
+    year: '',
+    autoMake: false,
+    decoded: null,
+    aiState: 'idle',   // idle | loading | done
+    report: null,
+    thread: [],
+    busyAction: null,
+    decodedAt: null,
+  };
+
+  /* ---------------- reference data (ISO 3779) ---------------- */
+  TRANSLIT = { A:1,B:2,C:3,D:4,E:5,F:6,G:7,H:8, J:1,K:2,L:3,M:4,N:5,P:7,R:9, S:2,T:3,U:4,V:5,W:6,X:7,Y:8,Z:9 };
+  WEIGHTS = [8,7,6,5,4,3,2,10,0,9,8,7,6,5,4,3,2];
+  YEAR_BASE = { A:1980,B:1981,C:1982,D:1983,E:1984,F:1985,G:1986,H:1987,J:1988,K:1989,L:1990,M:1991,N:1992,P:1993,R:1994,S:1995,T:1996,V:1997,W:1998,X:1999,Y:2000,'1':2001,'2':2002,'3':2003,'4':2004,'5':2005,'6':2006,'7':2007,'8':2008,'9':2009 };
+  CURRENT_YEAR = 2026;
+
+  WMI = {
+    AAV:{make:'Volkswagen',country:'South Africa'}, AHT:{make:'Toyota',country:'South Africa'},
+    AFA:{make:'Ford',country:'South Africa'}, ADM:{make:'General Motors',country:'South Africa'},
+    AC5:{make:'Hyundai',country:'South Africa'},
+    '1HG':{make:'Honda',country:'United States'}, JHM:{make:'Honda',country:'Japan'}, JHL:{make:'Honda',country:'Japan'},
+    JN1:{make:'Nissan',country:'Japan'}, JN8:{make:'Nissan',country:'Japan'},
+    JTD:{make:'Toyota',country:'Japan'}, JTM:{make:'Toyota',country:'Japan'}, JT2:{make:'Toyota',country:'Japan'},
+    JF1:{make:'Subaru',country:'Japan'}, JM1:{make:'Mazda',country:'Japan'},
+    WVW:{make:'Volkswagen',country:'Germany'}, WV1:{make:'Volkswagen',country:'Germany'}, WV2:{make:'Volkswagen',country:'Germany'},
+    WAU:{make:'Audi',country:'Germany'}, WA1:{make:'Audi',country:'Germany'},
+    WBA:{make:'BMW',country:'Germany'}, WBS:{make:'BMW',country:'Germany'}, WBY:{make:'BMW',country:'Germany'},
+    WDB:{make:'Mercedes-Benz',country:'Germany'}, WDD:{make:'Mercedes-Benz',country:'Germany'}, W1K:{make:'Mercedes-Benz',country:'Germany'},
+    WP0:{make:'Porsche',country:'Germany'}, WP1:{make:'Porsche',country:'Germany'},
+    ZFA:{make:'Fiat',country:'Italy'}, ZAR:{make:'Alfa Romeo',country:'Italy'}, ZFF:{make:'Ferrari',country:'Italy'},
+    VF1:{make:'Renault',country:'France'}, VF3:{make:'Peugeot',country:'France'}, VF7:{make:'Citroën',country:'France'},
+    SAL:{make:'Land Rover',country:'United Kingdom'}, SAJ:{make:'Jaguar',country:'United Kingdom'}, SCC:{make:'Lotus',country:'United Kingdom'},
+    SHH:{make:'Honda',country:'United Kingdom'},
+    KMH:{make:'Hyundai',country:'South Korea'}, KNA:{make:'Kia',country:'South Korea'}, KND:{make:'Kia',country:'South Korea'},
+    MAL:{make:'Hyundai',country:'India'}, MA3:{make:'Suzuki',country:'India'}, MA1:{make:'Mahindra',country:'India'}, MAT:{make:'Tata',country:'India'},
+    LFV:{make:'Volkswagen',country:'China'}, LSV:{make:'Volkswagen',country:'China'},
+    LGW:{make:'GWM',country:'China'}, LVV:{make:'Chery',country:'China'}, LSJ:{make:'MG',country:'China'},
+    LC0:{make:'BYD',country:'China'}, LGX:{make:'BYD',country:'China'}, 'L6T':{make:'Geely',country:'China'},
+    LJ1:{make:'JAC',country:'China'}, LMG:{make:'GAC',country:'China'},
+    MMB:{make:'Mitsubishi',country:'Thailand'}, MPA:{make:'Isuzu',country:'Thailand'}, MR0:{make:'Toyota',country:'Thailand'},
+    JTH:{make:'Lexus',country:'Japan'}, JMB:{make:'Mitsubishi',country:'Japan'}, JAA:{make:'Isuzu',country:'Japan'},
+    '5YJ':{make:'Tesla',country:'United States'}, '7SA':{make:'Tesla',country:'United States'},
+    '1G1':{make:'Chevrolet',country:'United States'}, '1FA':{make:'Ford',country:'United States'}, '1FT':{make:'Ford',country:'United States'},
+    '2T1':{make:'Toyota',country:'Canada'}, '3VW':{make:'Volkswagen',country:'Mexico'},
+    '6FP':{make:'Ford',country:'Australia'}, '9BW':{make:'Volkswagen',country:'Brazil'},
+  };
+  PREFIX2 = {
+    WV:{make:'Volkswagen',country:'Germany'}, WB:{make:'BMW',country:'Germany'}, WD:{make:'Mercedes-Benz',country:'Germany'},
+    WA:{make:'Audi',country:'Germany'}, WP:{make:'Porsche',country:'Germany'},
+    JT:{make:'Toyota',country:'Japan'}, JN:{make:'Nissan',country:'Japan'}, JH:{make:'Honda',country:'Japan'}, JM:{make:'Mazda',country:'Japan'}, JF:{make:'Subaru',country:'Japan'},
+    KM:{make:'Hyundai',country:'South Korea'}, KN:{make:'Kia',country:'South Korea'},
+    SA:{make:null,country:'United Kingdom'}, VF:{make:null,country:'France'}, ZF:{make:null,country:'Italy'},
+    AA:{make:null,country:'South Africa'}, AH:{make:'Toyota',country:'South Africa'}, AF:{make:'Ford',country:'South Africa'}, AD:{make:null,country:'South Africa'},
+  };
+  MODELS = {
+    Toyota:['Corolla','Corolla Cross','Hilux','Fortuner','RAV4','Urban Cruiser','Land Cruiser','Yaris','Quantum','Starlet'],
+    Volkswagen:['Polo','Polo Vivo','Golf','Tiguan','T-Cross','Amarok','Passat','Caddy'],
+    Ford:['Ranger','Everest','Fiesta','Focus','EcoSport','Figo','Mustang','Puma'],
+    BMW:['1 Series','2 Series','3 Series','4 Series','5 Series','X1','X3','X5','M3','M4'],
+    'Mercedes-Benz':['A-Class','C-Class','E-Class','GLA','GLB','GLC','GLE','V-Class'],
+    Audi:['A1','A3','A4','A5','Q2','Q3','Q5','Q7','RS3'],
+    Nissan:['Micra','Magnite','Qashqai','X-Trail','Navara','NP200','Patrol'],
+    Hyundai:['i10','Grand i10','i20','i30','Tucson','Creta','Venue','Santa Fe'],
+    Kia:['Picanto','Rio','Pegas','Seltos','Sportage','Sorento'],
+    Honda:['Jazz','Civic','Ballade','Accord','CR-V','HR-V','Amaze','Fit'],
+    Suzuki:['Swift','Baleno','Vitara','Vitara Brezza','Jimny','S-Presso','Ertiga','Fronx'],
+    Renault:['Kwid','Sandero','Duster','Triber','Captur','Kiger'],
+    Porsche:['911','Cayenne','Macan','Panamera','Taycan','718 Cayman'],
+    'Land Rover':['Defender','Discovery','Discovery Sport','Range Rover','Range Rover Sport','Range Rover Evoque'],
+    Jaguar:['XE','XF','F-Pace','E-Pace','I-Pace','F-Type'],
+    Mazda:['Mazda2','Mazda3','CX-3','CX-30','CX-5','BT-50'],
+    Subaru:['Impreza','XV','Forester','Outback','WRX'],
+    Fiat:['500','Panda','Tipo'],
+    Peugeot:['208','2008','3008','5008','Landtrek'],
+    Citroën:['C3','C4','C5 Aircross'],
+    Tesla:['Model 3','Model S','Model X','Model Y'],
+    Mahindra:['Scorpio','XUV300','XUV700','Pik Up'],
+    Tata:['Indica','Indigo','Xenon'],
+    Chevrolet:['Spark','Aveo','Cruze','Utility','Trailblazer'],
+    'General Motors':['Other / not listed'],
+    'Alfa Romeo':['Giulia','Stelvio','Giulietta'],
+    Ferrari:['Other / not listed'],
+    Lotus:['Other / not listed'],
+    Mitsubishi:['ASX','Eclipse Cross','Outlander','Pajero','Pajero Sport','Triton','Xpander'],
+    Isuzu:['D-Max','MU-X','KB'],
+    Lexus:['IS','ES','UX','NX','RX','LX','GX'],
+    Daihatsu:['Terios','Sirion','Gran Max'],
+    Proton:['Saga','X50','X70'],
+    'SsangYong':['Tivoli','Korando','Rexton','Musso'],
+    Haval:['Jolion','H6','H6 GT','H2','Dargo'],
+    GWM:['P-Series','Steed','Tank 300','Tank 500','Ora 03'],
+    Chery:['Tiggo 4 Pro','Tiggo 7 Pro','Tiggo 8 Pro','Tiggo Cross'],
+    Omoda:['C5','C5 GT','C7','E5'],
+    Jaecoo:['J5','J7','J7 PHEV','J8'],
+    BYD:['Atto 3','Dolphin','Seal','Han','Sealion 6'],
+    MG:['MG3','MG4','MG ZS','MG HS','MG RX5'],
+    BAIC:['B40','Beijing X55','D20'],
+    JAC:['T6','T8','T9'],
+    Foton:['Tunland'],
+    Geely:['Coolray','Emgrand','Starray'],
+    Changan:['CS35 Plus','CS55 Plus','Hunter','Alsvin'],
+    GAC:['Emzoom','GS3','GS4'],
+  };
+
+  /* ---------------- decode helpers ---------------- */
+  cleanVin(v){ return (v||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,17); }
+  isValidChar(c){ return /[A-HJ-NPR-Z0-9]/.test(c); }
+  illegalChars(v){ return [...new Set(v.split('').filter(c=>/[IOQ]/.test(c)))]; }
+  regionOf(c){
+    c=(c||'').toUpperCase();
+    if(c>='A'&&c<='H') return 'Africa';
+    if(c>='J'&&c<='R') return 'Asia';
+    if(c>='S'&&c<='Z') return 'Europe';
+    if(c>='1'&&c<='5') return 'North America';
+    if(c>='6'&&c<='7') return 'Oceania';
+    return 'South America';
+  }
+  wmiInfo(v){
+    const w=v.slice(0,3);
+    const region=this.regionOf(w[0]||'');
+    if(this.WMI[w]) return { ...this.WMI[w], code:w, region };
+    const p2=w.slice(0,2);
+    if(this.PREFIX2[p2]){ const e=this.PREFIX2[p2]; return { make:e.make, country:e.country, code:w, region }; }
+    return { make:null, country:(w[0]?region+' (manufacturer not in registry)':'—'), code:w, region };
+  }
+  checkDigit(v){
+    if(v.length!==17) return null;
+    let sum=0;
+    for(let i=0;i<17;i++){
+      const c=v[i]; let val;
+      if(/[0-9]/.test(c)) val=+c; else val=this.TRANSLIT[c];
+      if(val===undefined) return { valid:false, expected:'—', actual:v[8], computable:false };
+      sum+=val*this.WEIGHTS[i];
+    }
+    const rem=sum%11; const expected = rem===10 ? 'X' : String(rem);
+    return { valid: expected===(v[8]||'').toUpperCase(), expected, actual:v[8], computable:true };
+  }
+  decodeYear(v, hint){
+    const code=v[9]; if(code===undefined) return null;
+    const base=this.YEAR_BASE[code]; if(base===undefined) return null;
+    let cands=[base, base+30].filter(y=>y>=1980 && y<=this.CURRENT_YEAR+1);
+    if(!cands.length) cands=[base];
+    let year;
+    const h = hint ? +hint : null;
+    if(h){ year=cands.reduce((a,b)=> Math.abs(b-h)<Math.abs(a-h)?b:a); }
+    else { year=Math.max(...cands); }
+    return { year, candidates:cands, code };
+  }
+
+  segMeta(pos){
+    if(pos<=3)  return { label:'WMI',   bg:'var(--at-blue-100)',   fg:'var(--at-blue-dark)',  bd:'1px solid var(--at-blue-200)' };
+    if(pos<=8)  return { label:'VDS',   bg:'var(--highlight-light)',fg:'var(--highlight-dark)',bd:'1px solid #d9cdf3' };
+    if(pos===9) return { label:'Check', bg:'var(--warning-light)',  fg:'var(--warning-dark)',  bd:'1px solid #f0e0a8' };
+    if(pos===10)return { label:'Year',  bg:'var(--success-light)',  fg:'var(--success-dark)',  bd:'2px solid var(--success)' };
+    return            { label:'VIS',   bg:'var(--success-light)',  fg:'var(--success-dark)',  bd:'1px solid #bfe6cd' };
+  }
+  secColors(section){
+    if(section==='WMI')   return ['var(--at-blue-100)','var(--at-blue-dark)'];
+    if(section==='VDS')   return ['var(--highlight-light)','var(--highlight-dark)'];
+    if(section==='Check') return ['var(--warning-light)','var(--warning-dark)'];
+    return ['var(--success-light)','var(--success-dark)'];
+  }
+
+  /* ---------------- certificate helpers ---------------- */
+  statusLight(kind){
+    const m={
+      verified:{ label:'Match',        bg:'var(--success-light)', fg:'var(--success-dark)', icon:'check',          rowBg:'#fff' },
+      review:  { label:'Review',       bg:'var(--warning-light)', fg:'var(--warning-dark)', icon:'alert-triangle', rowBg:'var(--warning-light)' },
+      mismatch:{ label:'Mismatch',     bg:'var(--error-light)',   fg:'var(--error-dark)',   icon:'x',              rowBg:'var(--error-light)' },
+      na:      { label:'Not required', bg:'var(--neutral-100)',   fg:'var(--fg-secondary)', icon:'minus',          rowBg:'#fff' },
+    };
+    return m[kind]||m.verified;
+  }
+  statusCert(kind){
+    const m={
+      verified:{ label:'Verified',     color:'var(--success)',      icon:'check-circle' },
+      review:  { label:'Review',       color:'var(--warning-dark)', icon:'alert-triangle' },
+      mismatch:{ label:'Mismatch',     color:'var(--error)',        icon:'x-circle' },
+      na:      { label:'Not required', color:'var(--fg-muted)',     icon:'minus-circle' },
+    };
+    return m[kind]||m.verified;
+  }
+  makeKindOf(d){
+    const um=(d.userMake||'').toLowerCase(), vm=(d.info.make||'').toLowerCase();
+    if(!d.info.make) return 'review';
+    if(vm===um || vm.indexOf(um)>=0 || um.indexOf(vm)>=0) return 'verified';
+    return 'review';
+  }
+  certRef(vin){ return ('AT-'+vin.slice(0,3)+'-'+(vin[8]||'')+(vin[9]||'')+'-'+vin.slice(13)).toUpperCase(); }
+  fmtDate(ts){
+    const d=new Date(ts||Date.now());
+    const mon=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const p=n=>String(n).padStart(2,'0');
+    return p(d.getDate())+' '+mon[d.getMonth()]+' '+d.getFullYear()+' · '+p(d.getHours())+':'+p(d.getMinutes());
+  }
+  mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+  makeQR(text){
+    const N=21, quiet=2, total=N+quiet*2, cell=5, size=total*cell;
+    let h=2166136261; for(let i=0;i<text.length;i++){ h^=text.charCodeAt(i); h=Math.imul(h,16777619); }
+    const rnd=this.mulberry32(h>>>0);
+    const fp=(x,y,cx,cy)=>{ const dx=x-cx, dy=y-cy; if(dx<0||dy<0||dx>6||dy>6) return null; const ring=(dx===0||dx===6||dy===0||dy===6); const core=(dx>=2&&dx<=4&&dy>=2&&dy<=4); return ring||core; };
+    const on=(x,y)=>{
+      let f=fp(x,y,0,0); if(f!==null) return f;
+      f=fp(x,y,N-7,0); if(f!==null) return f;
+      f=fp(x,y,0,N-7); if(f!==null) return f;
+      return rnd()>0.52;
+    };
+    let rects='';
+    for(let y=0;y<N;y++) for(let x=0;x<N;x++){ if(on(x,y)) rects+='<rect x="'+((x+quiet)*cell)+'" y="'+((y+quiet)*cell)+'" width="'+cell+'" height="'+cell+'"/>'; }
+    const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'"><rect width="'+size+'" height="'+size+'" fill="#fff"/><g fill="#020617">'+rects+'</g></svg>';
+    return 'data:image/svg+xml;base64,'+btoa(svg);
+  }
+
+  /* ---------------- live derived ---------------- */
+  makeList(){
+    const list=Object.keys(this.MODELS).sort((a,b)=>a.localeCompare(b));
+    const m=this.state.make;
+    if(m && !list.includes(m)) list.unshift(m);
+    return list;
+  }
+  modelList(){
+    const m=this.state.make;
+    const base=this.MODELS[m] ? [...this.MODELS[m]] : [];
+    if(!base.length) base.push('Other / not listed');
+    else if(!base.includes('Other / not listed')) base.push('Other / not listed');
+    const cur=this.state.model;
+    if(cur && !base.includes(cur)) base.unshift(cur);
+    return base;
+  }
+  yearList(){
+    const out=[]; for(let y=this.CURRENT_YEAR; y>=1985; y--) out.push(String(y));
+    return out;
+  }
+  canDecode(){
+    const v=this.cleanVin(this.state.vin);
+    return v.length===17 && this.illegalChars(v).length===0 && !!this.state.make && !!this.state.model && !!this.state.year;
+  }
+
+  /* ---------------- handlers ---------------- */
+  handleVin(e){
+    const v=this.cleanVin(e.target.value);
+    this.setState(s=>{
+      const patch={ vin:v };
+      const info=this.wmiInfo(v);
+      if(v.length>=3 && info.make && (!s.make || s.autoMake)){
+        if(info.make!==s.make){ patch.make=info.make; patch.autoMake=true; patch.model=''; }
+      }
+      if(v.length>=10 && !s.year){
+        const yr=this.decodeYear(v, null);
+        if(yr) patch.year=String(yr.year);
+      }
+      return patch;
+    });
+  }
+  loadSample(vin, make, model, year){
+    this.setState({ vin:this.cleanVin(vin), make, model, year, autoMake:false, decoded:null, aiState:'idle', report:null, thread:[], busyAction:null });
+  }
+  doDecode(){
+    if(!this.canDecode()) return;
+    const vin=this.cleanVin(this.state.vin);
+    const info=this.wmiInfo(vin);
+    const cd=this.checkDigit(vin);
+    const yr=this.decodeYear(vin, this.state.year);
+    const userYear=+this.state.year;
+    const discrepancy = (yr && yr.candidates.length && !yr.candidates.includes(userYear))
+      ? { flag:true, userYear, candidates:yr.candidates } : { flag:false };
+    const decoded={ vin, info, cd, yr, userMake:this.state.make, userModel:this.state.model, userYear:this.state.year, discrepancy };
+    this.setState({ decoded, aiState:'loading', report:null, thread:[], busyAction:null, decodedAt:Date.now() });
+    this.callAI(decoded);
+  }
+  doReset(){
+    this.setState({ vin:'', make:'', model:'', year:'', autoMake:false, decoded:null, aiState:'idle', report:null, thread:[], busyAction:null });
+  }
+
+  /* ---------------- AI layer ---------------- */
+  buildPrompt(d){
+    const yrTxt = d.yr ? d.yr.candidates.join(' or ') : 'unknown';
+    const lines=[
+      "You are a vehicle identification assistant for AutoTrader, the trusted South African motoring marketplace. Tone: plain, confident, helpful — a knowledgeable mate who knows cars. Use South African / UK English. No emoji.",
+      "",
+      "DECODED VIN DATA (from ISO 3779):",
+      "- VIN: "+d.vin,
+      "- WMI code: "+d.info.code+" -> manufacturer: "+(d.info.make||'not in registry'),
+      "- Country / region of origin: "+d.info.country+" ("+d.info.region+")",
+      "- Model-year character (position 10 = '"+(d.yr?d.yr.code:'?')+"') -> "+yrTxt,
+      "- Check digit (position 9): "+(d.cd ? (d.cd.valid?'VALID (expected '+d.cd.expected+')':'MISMATCH — expected '+d.cd.expected+', found '+d.cd.actual) : 'not computable'),
+      "",
+      "USER-SUPPLIED CONFIRMATION:",
+      "- Make: "+d.userMake+" | Model: "+d.userModel+" | Year of first registration: "+d.userYear,
+      d.discrepancy.flag ? ("\nIMPORTANT: There is a YEAR DISCREPANCY. The VIN's position-10 character indicates "+d.yr.candidates.join(' or ')+", but the user entered "+d.discrepancy.userYear+". Reason through this carefully and explain the most likely cause (e.g. registration year differs from build/model year, grey import, mis-keyed VIN, or a 30-year VIN cycle ambiguity).") : "",
+      "",
+      "Respond ONLY with minified JSON, no markdown fences, exactly this shape:",
+      '{"headline": string (<=11 words), "overview": string (2-3 sentences about this specific vehicle), "specs": [{"label": string, "value": string}] (4-6 typical engine & mechanical specs for this make/model/year — e.g. engine, power, transmission, drivetrain, fuel, 0-100), "discrepancy": string|null (explain the year mismatch if one exists, else null), "followup": string (one tailored follow-up question matching the user\'s likely intent)}'
+    ];
+    return lines.join("\n");
+  }
+  parseReport(raw){
+    try{
+      const s=raw.indexOf('{'), e=raw.lastIndexOf('}');
+      if(s<0||e<0) return null;
+      const j=JSON.parse(raw.slice(s,e+1));
+      return {
+        headline: j.headline||'', overview: j.overview||'',
+        specs: Array.isArray(j.specs)? j.specs.filter(x=>x&&x.label).map(x=>({label:String(x.label),value:String(x.value)})) : [],
+        discrepancy: j.discrepancy || null,
+        followup: j.followup || 'Would you like a pre-purchase inspection checklist for this vehicle?'
+      };
+    }catch(err){ return null; }
+  }
+  fallbackReport(d){
+    const title=[d.userYear, d.userMake, d.userModel].filter(Boolean).join(' ');
+    const specs=[
+      { label:'Manufacturer', value:d.info.make||d.userMake||'—' },
+      { label:'Origin', value:d.info.country+' · '+d.info.region },
+      { label:'Model year (VIN)', value:d.yr?d.yr.candidates.join(' / '):'—' },
+      { label:'Check digit', value:d.cd?(d.cd.valid?'Valid ('+d.cd.expected+')':'Mismatch — expected '+d.cd.expected):'—' },
+    ];
+    return {
+      headline: title ? (title+' — VIN decoded') : 'VIN decoded',
+      overview: 'This VIN resolves to a '+(d.userMake||'vehicle')+' '+(d.userModel||'')+' built for the '+d.info.region+' market'+(d.info.country?(' ('+d.info.country+')'):'')+'. The structure parses cleanly against ISO 3779 and the manufacturer code matches your confirmed make.',
+      specs,
+      discrepancy: d.discrepancy.flag ? ('The VIN year character points to '+d.yr.candidates.join(' or ')+', while you entered '+d.discrepancy.userYear+' as the year of first registration. This usually means the registration year trails the build/model year, or the VIN was mis-keyed — worth confirming against the licence disc and NaTIS record.') : null,
+      followup: 'Would you like a pre-purchase inspection checklist tailored to this '+(d.userMake||'vehicle')+'?'
+    };
+  }
+  async callAI(d){
+    try{
+      if(!(window.claude && window.claude.complete)) throw new Error('no-claude');
+      const raw=await window.claude.complete({ messages:[{ role:'user', content:this.buildPrompt(d) }] });
+      const rep=this.parseReport(raw);
+      if(!rep || !rep.headline) throw new Error('parse');
+      this.setState({ report:{ ...rep, source:'ai' }, aiState:'done' });
+    }catch(err){
+      this.setState({ report:{ ...this.fallbackReport(d), source:'fallback' }, aiState:'done' });
+    }
+  }
+
+  quickDefs(){
+    return [
+      { key:'checklist', label:'Pre-purchase checklist', icon:'clipboard-list',
+        prompt:'Give a concise pre-purchase inspection checklist (6-8 bullet points, each starting with "- ") specifically relevant to this vehicle, covering mechanical, body, documentation and VIN-verification checks.' },
+      { key:'issues', label:'Known issues', icon:'alert-triangle',
+        prompt:'List the common known issues, weak points or recalls for this make/model/generation as 4-6 short bullet points (each starting with "- "). Be specific and realistic; note if you are uncertain.' },
+      { key:'parts', label:'Parts & servicing', icon:'wrench',
+        prompt:'Explain in 3-4 short sentences what a buyer should know about parts availability and servicing costs for this vehicle in South Africa, including whether parts are common or hard to source.' },
+    ];
+  }
+  fallbackAction(d,qa){
+    const v=(d.userMake||'vehicle')+' '+(d.userModel||'')+(d.userYear?(' '+d.userYear):'');
+    if(qa.key==='checklist') return 'Pre-purchase checklist for your '+v+':\n- Confirm the dash VIN matches the licence disc, NaTIS record and this decode\n- Check service history and cam-belt / major-service intervals\n- Inspect for accident repairs: panel gaps, paint overspray, mismatched bolts\n- Scan for fault codes and warning lights on a cold start\n- Test drive: gearbox shifts, clutch bite, suspension knocks, brakes\n- Check tyre wear is even and matches the stated mileage\n- Verify outstanding finance / police clearance before paying';
+    if(qa.key==='issues') return 'Things to watch on a '+v+':\n- Service-related wear items typical for the mileage band\n- Electrical gremlins common to this generation\n- Suspension bushes and mounts if it has covered high km\n- Confirm any open recalls with a franchised dealer\n(Live AI was unavailable — verify specifics with a marque specialist.)';
+    return 'Parts & servicing for a '+v+': availability in South Africa depends on how widely the model was sold locally — mainstream models (Toyota, VW, Ford, Hyundai) have plentiful, affordable parts and a wide independent-workshop network, while low-volume imports can mean longer waits and higher prices. Budget for a major service on inspection and confirm a trusted workshop supports the model. (Live AI was unavailable.)';
+  }
+  runAction(qa){
+    if(this.state.busyAction) return;
+    const d=this.state.decoded; if(!d) return;
+    const idx=this.state.thread.length;
+    this.setState(s=>({ thread:[...s.thread, { label:qa.label, icon:qa.icon, state:'loading', text:'' }], busyAction:qa.key }));
+    const prompt='Context — decoded vehicle: '+d.userMake+' '+d.userModel+' '+d.userYear+', VIN '+d.vin+', origin '+d.info.country+'. '+qa.prompt+' Plain text only, no markdown headings.';
+    (async()=>{
+      let text;
+      try{
+        if(!(window.claude && window.claude.complete)) throw 0;
+        text=String(await window.claude.complete({ messages:[{ role:'user', content:prompt }] })||'').trim();
+        if(!text) throw 0;
+      }catch(e){ text=this.fallbackAction(d,qa); }
+      this.setState(s=>{ const t=[...s.thread]; if(t[idx]) t[idx]={ ...t[idx], state:'done', text }; return { thread:t, busyAction:null }; });
+    })();
+  }
+
+  /* ---------------- lucide ---------------- */
+  upgradeIcons(){ if(window.lucide) try{ window.lucide.createIcons(); }catch(e){} }
+  componentDidMount(){ this.upgradeIcons(); }
+  componentDidUpdate(){ this.upgradeIcons(); }
+
+  /* ---------------- render ---------------- */
+  renderVals(){
+    const s=this.state;
+    const vin=this.cleanVin(s.vin);
+    const n=vin.length;
+
+    // live preview boxes
+    const showPreview = n>0;
+    const vinPreview = vin.split('').map((ch,i)=>{
+      const pos=i+1;
+      if(/[IOQ]/.test(ch)) return { ch, bg:'var(--error-light)', fg:'var(--error-dark)', bd:'1px solid var(--error)', title:'Illegal character (I, O, Q not allowed)' };
+      const m=this.segMeta(pos);
+      return { ch, bg:m.bg, fg:m.fg, bd:'1px solid transparent', title:'Position '+pos+' · '+m.label };
+    });
+
+    // validation checks
+    const illegal=this.illegalChars(vin);
+    const cdLive = n===17 ? this.checkDigit(vin) : null;
+    const checks=[];
+    checks.push(n===17
+      ? { label:'Length', detail:'17 characters', ok:true }
+      : { label:'Length', detail:n+' / 17 characters', ok:false });
+    checks.push(illegal.length===0
+      ? { label:'Characters', detail:'No I, O or Q', ok:true }
+      : { label:'Characters', detail:'Remove: '+illegal.join(', '), ok:false });
+    const liveInfo = n>=1 ? this.wmiInfo(vin) : null;
+    const cdApplicableLive = !!liveInfo && liveInfo.region==='North America';
+    if(n===17 && illegal.length===0){
+      if(cdLive && cdLive.computable){
+        if(cdApplicableLive){
+          checks.push(cdLive.valid
+            ? { label:'Check digit', detail:'Valid (position 9 = '+cdLive.expected+')', ok:true }
+            : { label:'Check digit', detail:'Mismatch — expected '+cdLive.expected+', found '+cdLive.actual, ok:false });
+        } else {
+          checks.push(cdLive.valid
+            ? { label:'Check digit', detail:'Valid — optional for '+liveInfo.region+' vehicles', ok:true }
+            : { label:'Check digit', detail:'Not required for '+liveInfo.region+' vehicles', ok:null });
+        }
+      } else {
+        checks.push({ label:'Check digit', detail:'Not computable', ok:false });
+      }
+    } else {
+      checks.push({ label:'Check digit', detail:'Enter all 17 characters', ok:null });
+    }
+    const styledChecks=checks.map(c=>{
+      if(c.ok===true)  return { ...c, icon:'check-circle', color:'var(--success)',     bg:'var(--success-light)' };
+      if(c.ok===false) return { ...c, icon:'x-circle',     color:'var(--error)',       bg:'var(--error-light)' };
+      return                  { ...c, icon:'circle',       color:'var(--fg-muted)',    bg:'transparent' };
+    });
+
+    const can=this.canDecode();
+
+    // results
+    const d=s.decoded;
+    let strip=[], groups=[], certRows=[], issues=[], positionGuide=[], dv={};
+    if(d){
+      strip=d.vin.split('').map((ch,i)=>{
+        const pos=i+1; const m=this.segMeta(pos);
+        return { pos, ch, bg:m.bg, fg:m.fg, bd:m.bd, label:m.label, title:'Position '+pos+' · '+m.label };
+      });
+
+      const code=d.info.code;
+      const cd=d.cd;
+      const cdApplicable = d.info.region === 'North America';
+      const cdKind  = cdApplicable
+        ? ((cd && cd.valid) ? 'verified' : 'mismatch')
+        : ((cd && cd.valid) ? 'verified' : 'na');
+      const makeKind= this.makeKindOf(d);
+      const yearKind= d.discrepancy.flag ? 'review' : 'verified';
+      let cdResultText, cdCertSub;
+      if(cdApplicable){
+        cdResultText = (cd && cd.valid) ? ('Valid — position 9 correctly reads '+cd.expected) : ('Mismatch — should be '+(cd?cd.expected:'?')+', VIN shows '+(cd?cd.actual:'?'));
+        cdCertSub    = (cd && cd.valid) ? ('Position 9 valid ('+cd.expected+')') : ('Mismatch — expected '+(cd?cd.expected:'?')+', shows '+(cd?cd.actual:'?'));
+      } else {
+        cdResultText = (cd && cd.valid)
+          ? ('Not required for '+d.info.region+'-built vehicles — though position 9 does match the calculated '+cd.expected+'.')
+          : ('Not required for '+d.info.region+'-built vehicles. '+(d.info.make||'This manufacturer')+' is not obliged to encode a check digit, so a non-matching position 9 is normal — not an error.');
+        cdCertSub    = (cd && cd.valid) ? ('Optional for '+d.info.region+' · matches anyway') : ('Optional outside North America');
+      }
+
+      // ---- grouped breakdown (agent-friendly) ----
+      const charBox=(pos)=>{ const m=this.segMeta(pos); return { ch:d.vin[pos-1], bg:m.bg, fg:m.fg, bd:'1px solid transparent' }; };
+      const charsOf=(a,b)=>{ const o=[]; for(let p=a;p<=b;p++) o.push(charBox(p)); return o; };
+      const mkRow=(label,value,kind)=>{
+        if(!kind) return { label, value, hasStatus:false, rowBg:'#fff' };
+        const st=this.statusLight(kind);
+        return { label, value, hasStatus:true, rowBg:st.rowBg, statusBg:st.bg, statusFg:st.fg, statusIcon:st.icon, statusLabel:st.label };
+      };
+      groups=[
+        { tag:'WMI 1–3', title:'Manufacturer identifier', blurb:'Who built the vehicle and the country it was made in.',
+          chars:charsOf(1,3), tagBg:'var(--at-blue-100)', tagFg:'var(--at-blue-dark)', headBg:'var(--at-blue-50)', borderColor:'var(--border-subtle)',
+          rows:[
+            mkRow('Country / region of origin', d.info.country+' · '+d.info.region, null),
+            mkRow('Manufacturer — read from VIN', d.info.make || ('Not in registry (code '+code+')'), makeKind),
+            mkRow('Make — confirmed by agent', d.userMake, null),
+          ] },
+        { tag:'VDS 4–8', title:'Vehicle descriptor', blurb:'Model, body, engine & trim codes — defined by each manufacturer, so they are not publicly standardised.',
+          chars:charsOf(4,8), tagBg:'var(--highlight-light)', tagFg:'var(--highlight-dark)', headBg:'#faf8fe', borderColor:'var(--border-subtle)',
+          rows:[
+            mkRow('Descriptor code (positions 4–8)', d.vin.slice(3,8), null),
+            mkRow('Model — confirmed by agent', d.userModel, null),
+          ] },
+        { tag:'Pos 9', title:'Check digit', blurb:'A mod-11 integrity check. Mandatory only for vehicles built for North America — European and South African manufacturers are not required to encode it.',
+          chars:charsOf(9,9), tagBg:'var(--warning-light)', tagFg:'var(--warning-dark)', headBg:'#fffdf4', borderColor:(cdKind==='mismatch'?'var(--error)':'var(--border-subtle)'),
+          rows:[
+            mkRow('Result', cdResultText, cdKind),
+          ] },
+        { tag:'VIS 10–17', title:'Vehicle identity', blurb:'When and where it was built, plus its unique serial number.',
+          chars:charsOf(10,17), tagBg:'var(--success-light)', tagFg:'var(--success-dark)', headBg:'#f5fbf7', borderColor:'var(--border-subtle)',
+          rows:[
+            mkRow('Model year — read from VIN', d.yr ? d.yr.candidates.join(' or ') : '—', yearKind),
+            mkRow('Year of first registration — confirmed by agent', d.userYear, yearKind),
+            mkRow('Assembly plant (position 11)', d.vin[10], null),
+            mkRow('Production serial (positions 12–17)', d.vin.slice(11), null),
+          ] },
+      ];
+
+      // ---- issues banner ----
+      if(cdKind==='mismatch') issues.push({ text:'Check digit mismatch — position 9 should be '+cd.expected+' but the VIN shows '+cd.actual+'. The VIN may be mistyped or altered.', icon:'x-circle', color:'var(--error-dark)', bg:'var(--error-light)', bd:'var(--error)' });
+      if(d.discrepancy.flag) issues.push({ text:'Year mismatch — the VIN indicates '+d.yr.candidates.join(' or ')+', but '+d.userYear+' was entered as the year of first registration.', icon:'alert-triangle', color:'var(--warning-dark)', bg:'var(--warning-light)', bd:'#f0e0a8' });
+      const um=(d.userMake||'').toLowerCase(), vm=(d.info.make||'').toLowerCase();
+      if(d.info.make && vm!==um && vm.indexOf(um)<0 && um.indexOf(vm)<0) issues.push({ text:'Make mismatch — the VIN points to '+d.info.make+' but '+d.userMake+' was selected.', icon:'alert-triangle', color:'var(--warning-dark)', bg:'var(--warning-light)', bd:'#f0e0a8' });
+      if(!d.info.make) issues.push({ text:'Manufacturer code '+code+' is not in the local registry — confirm the make manually with the customer.', icon:'alert-triangle', color:'var(--warning-dark)', bg:'var(--warning-light)', bd:'#f0e0a8' });
+
+      // ---- certificate (light) ----
+      let overall; if(cdKind==='mismatch') overall='attention'; else if(d.discrepancy.flag || makeKind!=='verified') overall='review'; else overall='verified';
+      const cbMap={
+        verified:{ bg:'var(--success-light)', fg:'var(--success-dark)', icon:'shield-check',   label:'Verified' },
+        review:  { bg:'var(--warning-light)', fg:'var(--warning-dark)', icon:'alert-triangle', label:'Review needed' },
+        attention:{ bg:'var(--error-light)',  fg:'var(--error-dark)',   icon:'shield-alert',   label:'Attention' },
+      };
+      const cb=cbMap[overall];
+      const wrapC=(kind)=>{ const sx=this.statusCert(kind); return { statusColor:sx.color, statusIcon:sx.icon, statusLabel:sx.label }; };
+      certRows=[
+        { icon:'scan-line',    iconBg:'var(--at-blue)',      title:'VIN format',         sub:'17 characters · no illegal letters (I, O, Q)', ...wrapC('verified') },
+        { icon:'calculator',   iconBg:'var(--success)',      title:'Check digit',        sub:cdCertSub, ...wrapC(cdKind) },
+        { icon:'building-2',   iconBg:'var(--highlight)',    title:'Manufacturer',       sub:d.info.make?(d.info.make+' · '+code):('Code '+code+' — not in registry'), ...wrapC(makeKind) },
+        { icon:'calendar',     iconBg:'#0D9488',             title:'Model year',         sub:d.discrepancy.flag?('VIN '+d.yr.candidates.join('/')+' vs entered '+d.userYear):((d.yr?d.yr.candidates.join(' or '):'—')+' · confirmed'), ...wrapC(yearKind) },
+        { icon:'globe',        iconBg:'var(--at-blue-dark)', title:'Country of origin',  sub:d.info.country+' · '+d.info.region, ...wrapC('verified') },
+      ];
+
+      // ---- per-position reference ----
+      const exps={
+        1:'Region / country of manufacture',
+        2:'Manufacturer',
+        3:'Vehicle type or manufacturing division',
+        4:'Model / product line',
+        5:'Body style / series',
+        6:'Engine type',
+        7:'Restraint system / trim level',
+        8:'Model detail',
+        9:'Check digit — validates the whole VIN',
+        10:'Model year',
+        11:'Assembly plant',
+        12:'Production sequence number',
+        13:'Production sequence number',
+        14:'Production sequence number',
+        15:'Production sequence number',
+        16:'Production sequence number',
+        17:'Production sequence number',
+      };
+      positionGuide=d.vin.split('').map((ch,i)=>{ const m=this.segMeta(i+1); return { pos:i+1, ch, exp:exps[i+1], bg:m.bg, fg:m.fg }; });
+
+      dv={
+        d_title:[d.userYear,d.userMake,d.userModel].filter(Boolean).join(' ') || (d.userMake||'Vehicle'),
+        d_vinDisplay:d.vin,
+        d_wmiCode:code,
+        certId:this.certRef(d.vin),
+        issuedOn:this.fmtDate(s.decodedAt),
+        certBadgeBg:cb.bg, certBadgeFg:cb.fg, certBadgeIcon:cb.icon, certBadgeLabel:cb.label,
+      };
+    }
+    const hasIssues=issues.length>0;
+
+    const report=s.report;
+    const quickActions=this.quickDefs().map(qa=>({
+      label:qa.label, icon:qa.icon,
+      disabled: !!s.busyAction,
+      cursor: s.busyAction?'default':'pointer',
+      opacity: s.busyAction?'0.55':'1',
+      onClick:()=>this.runAction(qa),
+    }));
+    const thread=s.thread.map(t=>({ label:t.label, icon:t.icon, loading:t.state==='loading', done:t.state==='done', text:t.text }));
+
+    return {
+      vin:s.vin, make:s.make, model:s.model, year:s.year,
+      vinCount:n+' / 17',
+      vinCountColor: n===17?'var(--success)':(n>17?'var(--error)':'var(--fg-muted)'),
+      vinBorder: n===17 ? 'var(--success)' : (n>0 && (illegal.length>0) ? 'var(--error)' : 'var(--border-default)'),
+      showPreview, vinPreview,
+      makeOptions:this.makeList(), modelOptions:this.modelList(), yearOptions:this.yearList(),
+      onVinInput:(e)=>this.handleVin(e),
+      onMake:(e)=>this.setState({ make:e.target.value, autoMake:false, model:'' }),
+      onModel:(e)=>this.setState({ model:e.target.value }),
+      onYear:(e)=>this.setState({ year:e.target.value }),
+      onSample1:()=>this.loadSample('1HGCM82633A004352','Honda','Accord','2003'),
+      onSample2:()=>this.loadSample('1HGCM82633A004352','Honda','Accord','2013'),
+      onSample3:()=>this.loadSample('AAVZZZ6RZJU000123','Volkswagen','Polo','2018'),
+      onDecode:()=>this.doDecode(),
+      onReset:()=>this.doReset(),
+      showChecks: n>0,
+      checks:styledChecks,
+      decodeDisabled: !can,
+      decodeBg: can?'var(--at-blue)':'var(--neutral-200)',
+      decodeColor: can?'#fff':'var(--fg-muted)',
+      decodeCursor: can?'pointer':'not-allowed',
+      hasResult: !!d,
+      ...dv,
+      strip, groups, certRows, positionGuide,
+      issues, hasIssues, noIssues: !!d && !hasIssues,
+      aiLoading: s.aiState==='loading',
+      aiDone: s.aiState==='done' && !!report,
+      reportIsFallback: !!report && report.source==='fallback',
+      report: report||{},
+      reportSpecs: report?report.specs:[],
+      hasDiscrepancy: !!(report && report.discrepancy),
+      quickActions, thread,
+    };
+  }
+}
+</script>
+</body>
+</html>

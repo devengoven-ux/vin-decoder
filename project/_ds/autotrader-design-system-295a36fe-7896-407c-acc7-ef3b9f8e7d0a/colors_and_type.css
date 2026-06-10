@@ -1,0 +1,207 @@
+/* ============================================================================
+   AutoTrader Design System — Colours & Type
+   "The trusted motoring marketplace"
+   ----------------------------------------------------------------------------
+   Source of truth: AutoTrader Design System.fig (Style Guide → General, Fonts,
+   Shadow Effects) cross-referenced with in-product component values.
+   Fonts: Rubik (UI + headings), Inter (button/CTA labels), Syncopate (accent).
+   Rubik is self-hosted from the brand's uploaded files (fonts/). Inter and
+   Syncopate load from Google Fonts (no local files supplied — CDN is fine).
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Syncopate:wght@400;700&display=swap');
+
+/* ---- Rubik — self-hosted brand files ---------------------------------- */
+@font-face {
+  font-family: 'Rubik';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url('fonts/Rubik-Light.woff2') format('woff2'),
+       url('fonts/Rubik-Light.woff') format('woff'),
+       url('fonts/Rubik-Light.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Rubik';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('fonts/Rubik-Regular.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Rubik';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('fonts/Rubik-Medium.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Rubik';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('fonts/Rubik-Bold.woff2') format('woff2'),
+       url('fonts/Rubik-Bold.woff') format('woff'),
+       url('fonts/Rubik-Bold.ttf') format('truetype');
+}
+
+:root {
+  /* ---------------------------------------------------------------------- */
+  /* BRAND                                                                  */
+  /* ---------------------------------------------------------------------- */
+  /* The action / CTA blue used across the entire product (buttons, links,  */
+  /* selected states). This is the working "primary".                       */
+  --at-blue:            rgb(9, 135, 235);   /* #0987EB primary action       */
+  --at-blue-dark:       rgb(0, 96, 208);    /* #0060D0 hover / pressed      */
+  --at-blue-darker:     rgb(32, 114, 174);  /* #2072AE deep / on-dark hover */
+  --at-blue-light:      rgb(76, 202, 255);  /* #4CCAFF bright accent        */
+  --at-blue-100:        rgb(219, 236, 255); /* #DBECFF tint / info fill     */
+  --at-blue-200:        rgb(179, 214, 255); /* #B3D6FF tint border          */
+  --at-blue-50:         rgb(243, 246, 253); /* #F3F6FD faint blue wash      */
+
+  /* The AutoTrader red — logo, brand flourishes, urgent highlights. */
+  --at-red:             rgb(240, 10, 54);   /* #F00A36 brand red            */
+
+  /* Brand swatch "Primary" as defined in the style guide token set.        */
+  /* (Distinct from --at-blue, the value the product actually ships.)       */
+  --at-brand-primary:   rgb(42, 114, 245);  /* #2A72F5                      */
+
+  /* ---------------------------------------------------------------------- */
+  /* NEUTRALS (slate scale)                                                 */
+  /* ---------------------------------------------------------------------- */
+  --neutral-950: rgb(2, 6, 23);      /* #020617 primary text / ink         */
+  --neutral-900: rgb(15, 23, 42);    /* #0F172A                            */
+  --neutral-800: rgb(27, 31, 35);    /* #1B1F23 near-black surfaces        */
+  --neutral-700: rgb(61, 75, 94);    /* #3D4B5E heading / focused border   */
+  --neutral-600: rgb(88, 102, 122);  /* #58667A body text + icon default ★ */
+  --neutral-500: rgb(117, 133, 156); /* #75859C muted text                 */
+  --neutral-400: rgb(146, 152, 168); /* #9298A8 placeholder / disabled txt */
+  --neutral-300: rgb(203, 213, 225); /* #CBD5E1 strong border              */
+  --neutral-250: rgb(219, 226, 234); /* #DBE2EA input border (rest)        */
+  --neutral-200: rgb(233, 238, 244); /* #E9EEF4 hairline border / fill ★   */
+  --neutral-150: rgb(226, 232, 240); /* #E2E8F0                            */
+  --neutral-100: rgb(241, 245, 249); /* #F1F5F9 subtle fill                */
+  --neutral-50:  rgb(248, 250, 252); /* #F8FAFC page background ★          */
+  --white:       rgb(255, 255, 255); /* #FFFFFF                            */
+
+  /* ---------------------------------------------------------------------- */
+  /* SEMANTIC  (each has a dark/strong tone + a light fill)                 */
+  /* "Dark" tones are confirmed from the style guide; light fills are       */
+  /* derived tints (the .fig render obscured exact light values).           */
+  /* ---------------------------------------------------------------------- */
+  --success:       rgb(31, 138, 76);   /* #1F8A4C */
+  --success-dark:  rgb(22, 110, 60);   /* #166E3C */
+  --success-light: rgb(223, 244, 232); /* #DFF4E8 */
+
+  --error:         rgb(229, 62, 62);   /* #E53E3E */
+  --error-dark:    rgb(197, 48, 48);   /* #C53030 */
+  --error-light:   rgb(253, 232, 233); /* #FDE8E9 */
+
+  --warning:       rgb(237, 213, 86);  /* #EDD556 */
+  --warning-dark:  rgb(241, 118, 15);  /* #F1760F */
+  --warning-light: rgb(254, 246, 219); /* #FEF6DB */
+
+  --info:          rgb(47, 128, 237);  /* #2F80ED */
+  --info-dark:     rgb(0, 96, 208);    /* #0060D0 */
+  --info-light:    rgb(219, 236, 255); /* #DBECFF */
+
+  --highlight:      rgb(128, 90, 213); /* #805AD5 purple */
+  --highlight-dark: rgb(107, 70, 193); /* #6B46C1 */
+  --highlight-light:rgb(237, 230, 250);/* #EDE6FA */
+
+  /* ---------------------------------------------------------------------- */
+  /* SEMANTIC ROLES (use these in product code)                             */
+  /* ---------------------------------------------------------------------- */
+  --bg-page:        var(--neutral-50);
+  --bg-surface:     var(--white);
+  --bg-subtle:      var(--neutral-100);
+  --fg-primary:     var(--neutral-950);  /* headings, key text             */
+  --fg-secondary:   var(--neutral-600);  /* body copy, supporting text     */
+  --fg-muted:       var(--neutral-400);  /* placeholders, captions         */
+  --fg-on-brand:    var(--white);
+  --border-subtle:  var(--neutral-200);  /* hairlines, card edges          */
+  --border-default: var(--neutral-250);  /* inputs at rest                 */
+  --border-strong:  var(--neutral-300);
+  --border-focus:   var(--neutral-700);
+  --link:           var(--at-blue);
+  --link-hover:     var(--at-blue-dark);
+
+  /* ---------------------------------------------------------------------- */
+  /* TYPOGRAPHY                                                             */
+  /* ---------------------------------------------------------------------- */
+  --font-ui:      'Rubik', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-label:   'Inter', 'Rubik', system-ui, sans-serif;  /* button / CTA */
+  --font-accent:  'Syncopate', 'Rubik', sans-serif;          /* sparing use  */
+
+  --fw-regular: 400;
+  --fw-medium:  500;   /* default UI weight */
+  --fw-semibold:600;
+  --fw-bold:    700;   /* Inter button labels */
+
+  /* Type scale — Rubik. {size / line-height}. LH is held constant per the   */
+  /* style guide note ("LH remains consistent for each style").              */
+  --text-h1:        72px;  --lh-h1:        100%;
+  --text-h1-hero:   44px;  --lh-h1-hero:   100%;
+  --text-h2:        60px;  --lh-h2:        100%;
+  --text-h3:        48px;  --lh-h3:        100%;
+  --text-h4:        36px;  --lh-h4:        120%;
+  --text-h5:        30px;  --lh-h5:        120%;
+  --text-h6:        24px;  --lh-h6:        125%;
+  --text-xl:        20px;  --lh-xl:        130%;
+  --text-lg:        18px;  --lh-lg:        130%;
+  --text-base:      16px;  --lh-base:      140%;
+  --text-sm:        14px;  --lh-sm:        140%;
+  --text-xs:        12px;  --lh-xs:        140%;
+
+  /* ---------------------------------------------------------------------- */
+  /* RADII                                                                  */
+  /* ---------------------------------------------------------------------- */
+  --radius-xs:   4px;
+  --radius-sm:   5px;
+  --radius-md:   6px;   /* buttons, inputs                                  */
+  --radius-lg:   8px;   /* select / larger fields                          */
+  --radius-xl:   12px;  /* cards, panels                                   */
+  --radius-2xl:  24px;  /* large containers, sheets                        */
+  --radius-pill: 999px; /* chips, pills, avatars                           */
+
+  /* ---------------------------------------------------------------------- */
+  /* SPACING (4px base grid)                                                */
+  /* ---------------------------------------------------------------------- */
+  --space-1: 4px;   --space-2: 8px;   --space-3: 12px;  --space-4: 16px;
+  --space-5: 20px;  --space-6: 24px;  --space-8: 32px;  --space-10: 40px;
+  --space-12: 48px; --space-16: 64px;
+
+  /* ---------------------------------------------------------------------- */
+  /* ELEVATION / SHADOWS                                                    */
+  /* ---------------------------------------------------------------------- */
+  --shadow-xs:  0px 1px 2px 0px rgba(0,0,0,0.05);
+  --shadow-s:   0px 2px 4px -2px rgba(0,0,0,0.08);
+  --shadow-m:   0px 4px 8px 0px rgba(0,0,0,0.06);
+  --shadow-l:   0px 8px 16px 0px rgba(0,0,0,0.08);
+  --shadow-xl:  0px 12px 24px 0px rgba(0,0,0,0.10);
+  --shadow-xxl: 0px 20px 40px 0px rgba(0,0,0,0.12);
+}
+
+/* ============================================================================
+   SEMANTIC TYPE CLASSES  — apply directly to elements
+   ========================================================================== */
+.at-h1       { font: var(--fw-medium) var(--text-h1)/var(--lh-h1) var(--font-ui); color: var(--fg-primary); letter-spacing: 0; margin: 0; }
+.at-h1-hero  { font: var(--fw-medium) var(--text-h1-hero)/var(--lh-h1-hero) var(--font-ui); color: var(--fg-primary); margin: 0; }
+.at-h2       { font: var(--fw-medium) var(--text-h2)/var(--lh-h2) var(--font-ui); color: var(--fg-primary); margin: 0; }
+.at-h3       { font: var(--fw-medium) var(--text-h3)/var(--lh-h3) var(--font-ui); color: var(--fg-primary); margin: 0; }
+.at-h4       { font: var(--fw-medium) var(--text-h4)/var(--lh-h4) var(--font-ui); color: var(--fg-primary); margin: 0; }
+.at-h5       { font: var(--fw-medium) var(--text-h5)/var(--lh-h5) var(--font-ui); color: var(--fg-primary); margin: 0; }
+.at-h6       { font: var(--fw-medium) var(--text-h6)/var(--lh-h6) var(--font-ui); color: var(--fg-primary); margin: 0; }
+.at-xl       { font: var(--fw-regular) var(--text-xl)/var(--lh-xl) var(--font-ui); color: var(--fg-secondary); margin: 0; }
+.at-lg       { font: var(--fw-regular) var(--text-lg)/var(--lh-lg) var(--font-ui); color: var(--fg-secondary); margin: 0; }
+.at-base     { font: var(--fw-regular) var(--text-base)/var(--lh-base) var(--font-ui); color: var(--fg-secondary); margin: 0; }
+.at-base-med { font: var(--fw-medium) var(--text-base)/var(--lh-base) var(--font-ui); color: var(--fg-primary); margin: 0; }
+.at-sm       { font: var(--fw-regular) var(--text-sm)/var(--lh-sm) var(--font-ui); color: var(--fg-secondary); margin: 0; }
+.at-sm-med   { font: var(--fw-medium) var(--text-sm)/var(--lh-sm) var(--font-ui); color: var(--fg-primary); margin: 0; }
+.at-xs       { font: var(--fw-regular) var(--text-xs)/var(--lh-xs) var(--font-ui); color: var(--fg-muted); margin: 0; }
+.at-xs-med   { font: var(--fw-medium) var(--text-xs)/var(--lh-xs) var(--font-ui); color: var(--fg-secondary); margin: 0; }
+
+/* Button / CTA label — note: AutoTrader sets these in Inter Bold, not Rubik. */
+.at-label-lg { font: var(--fw-bold) 16px/24px var(--font-label); }
+.at-label-md { font: var(--fw-bold) 14px/20px var(--font-label); }
+.at-label-sm { font: var(--fw-bold) 12px/16px var(--font-label); }
